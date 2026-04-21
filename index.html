@@ -320,12 +320,17 @@ function parseCSV(text) {
 
 // ── Fetch ───────────────────────────────────────────────────────────────────
 async function fetchData() {
-    // Ordered list of strategies: local proxy server first, then public CORS proxies
+    // Timestamp evita cache no navegador/celular
+    const bust = `&_cb=${Date.now()}`;
+    const NC   = { cache: 'no-store', redirect: 'follow' };
+
+    // Google Sheets tem CORS aberto — fetch direto funciona em https://
+    // Proxies públicos ficam como fallback caso o direto falhe
     const strategies = [
-        () => fetch('http://localhost:8080/proxy/sheet'),
-        () => fetch(`https://corsproxy.io/?${encodeURIComponent(CSV_URL)}`),
-        () => fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(CSV_URL)}`),
-        () => fetch(`https://thingproxy.freeboard.io/fetch/${CSV_URL}`),
+        () => fetch(CSV_URL + bust, NC),
+        () => fetch(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(CSV_URL + bust)}`),
+        () => fetch(`https://corsproxy.io/?${encodeURIComponent(CSV_URL + bust)}`, NC),
+        () => fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(CSV_URL + bust)}`, NC),
     ];
 
     let lastErr;
@@ -341,7 +346,7 @@ async function fetchData() {
             lastErr = e;
         }
     }
-    throw new Error('Não foi possível carregar os dados. Abra via servidor local: execute dashboard-aguia-server.py');
+    throw new Error('Não foi possível carregar os dados. Verifique se a planilha está pública e tente novamente.');
 }
 
 function lastMonthWithData(data) {
