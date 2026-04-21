@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Comercial — Águia Consultoria Imobiliária</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --primary: #E8650A;
+            --primary-dark: #C4500A;
+            --primary-light: #FF8C42;
+            --bg: #111111;
+            --card: #1C1C1C;
+            --card2: #242424;
+            --border: #2E2E2E;
+            --text: #F0F0F0;
+            --muted: #777777;
+            --green: #22C55E;
+            --blue: #3B82F6;
+            --red: #EF4444;
+            --yellow: #F59E0B;
+            --purple: #8B5CF6;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* ── Header ── */
+        header {
+            background: linear-gradient(135deg, #1A0800 0%, #2C1000 100%);
+            border-bottom: 2px solid var(--primary);
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-area { display: flex; align-items: center; gap: 14px; }
+
+        .logo-icon {
+            width: 46px; height: 46px;
+            background: var(--primary);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 26px;
+        }
+
+        .company-name { font-size: 20px; font-weight: 700; color: var(--primary-light); letter-spacing: -0.3px; }
+        .company-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+        .header-right { display: flex; align-items: center; gap: 12px; }
+
+        .update-badge {
+            background: #1C1C1C; border: 1px solid var(--border);
+            border-radius: 8px; padding: 7px 14px;
+            font-size: 12px; color: var(--muted);
+        }
+
+        .btn {
+            background: var(--primary); border: none; border-radius: 8px;
+            padding: 8px 16px; color: white; font-size: 13px;
+            cursor: pointer; font-weight: 600; transition: background .2s;
+        }
+        .btn:hover { background: var(--primary-dark); }
+
+        /* ── Layout ── */
+        main { padding: 24px 28px; max-width: 1600px; margin: 0 auto; }
+
+        /* ── Month tabs ── */
+        .month-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 22px; }
+
+        .month-tab {
+            padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border);
+            background: var(--card); color: var(--muted); cursor: pointer;
+            font-size: 12px; font-weight: 600; transition: all .15s; user-select: none;
+        }
+        .month-tab:hover:not(.disabled) { border-color: var(--primary); color: var(--primary-light); }
+        .month-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .month-tab.disabled { opacity: .35; cursor: default; }
+
+        /* ── KPI grid ── */
+        .kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-bottom: 20px; }
+
+        @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 600px)  { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+
+        .kpi {
+            background: var(--card); border-radius: 14px; padding: 18px 16px;
+            border: 1px solid var(--border); position: relative; overflow: hidden;
+        }
+        .kpi::after {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+        }
+        .kpi.k-efe::after  { background: var(--primary); }
+        .kpi.k-ass::after  { background: var(--blue); }
+        .kpi.k-que::after  { background: var(--red); }
+        .kpi.k-mor::after  { background: var(--yellow); }
+        .kpi.k-met::after  { background: var(--purple); }
+        .kpi.k-pct::after  { background: var(--green); }
+
+        .kpi-label { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 6px; }
+        .kpi-value { font-size: 20px; font-weight: 800; margin-bottom: 3px; }
+        .kpi-sub   { font-size: 11px; color: var(--muted); }
+
+        .c-efe { color: var(--primary-light); }
+        .c-ass { color: #60A5FA; }
+        .c-que { color: #F87171; }
+        .c-mor { color: #FCD34D; }
+        .c-met { color: #A78BFA; }
+
+        /* ── Progress bar ── */
+        .progress-card {
+            background: var(--card); border-radius: 14px; padding: 22px 24px;
+            border: 1px solid var(--border); margin-bottom: 20px;
+        }
+        .card-title { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+        .card-sub   { font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+
+        .prog-outer {
+            background: #2A2A2A; border-radius: 999px; height: 36px;
+            overflow: hidden; position: relative; margin-bottom: 10px;
+        }
+        .prog-fill {
+            height: 100%; border-radius: 999px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            display: flex; align-items: center; justify-content: flex-end;
+            padding-right: 14px; font-size: 13px; font-weight: 800; color: #fff;
+            transition: width 1.2s cubic-bezier(.4,0,.2,1); min-width: 70px;
+        }
+        .prog-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+
+        /* ── Charts row ── */
+        .charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 20px; }
+        @media (max-width: 900px) { .charts-row { grid-template-columns: 1fr; } }
+
+        .chart-card {
+            background: var(--card); border-radius: 14px; padding: 22px 24px;
+            border: 1px solid var(--border);
+        }
+        .chart-wrap { position: relative; }
+
+        /* ── Teams ── */
+        .teams-card {
+            background: var(--card); border-radius: 14px; padding: 22px 24px;
+            border: 1px solid var(--border); margin-bottom: 20px;
+        }
+
+        .teams-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; margin-top: 18px; }
+
+        .team {
+            background: var(--card2); border-radius: 12px; padding: 16px;
+            border: 1px solid var(--border); transition: border-color .2s;
+        }
+        .team:hover { border-color: var(--primary); }
+
+        .team-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .team-name { font-size: 13px; font-weight: 700; letter-spacing: .4px; }
+        .team-badge {
+            font-size: 15px; font-weight: 800;
+            padding: 3px 10px; border-radius: 7px;
+        }
+
+        .team-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+        .tstat { background: #1A1A1A; border-radius: 8px; padding: 8px 10px; }
+        .tstat-label { font-size: 9px; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: .4px; margin-bottom: 2px; }
+        .tstat-value { font-size: 12px; font-weight: 700; }
+
+        .team-bar-outer { background: #2A2A2A; border-radius: 999px; height: 7px; overflow: hidden; }
+        .team-bar-fill  { height: 100%; border-radius: 999px; transition: width 1.2s cubic-bezier(.4,0,.2,1); }
+
+        /* ── Ranking ── */
+        .rank-table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 13px; }
+        .rank-table th { padding: 10px 12px; text-align: left; color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; border-bottom: 1px solid var(--border); }
+        .rank-table td { padding: 11px 12px; border-bottom: 1px solid #252525; }
+        .rank-table tr:last-child td { border-bottom: none; }
+        .rank-table tr:hover td { background: #222; }
+        .rank-num { color: var(--muted); font-weight: 700; }
+        .rank-pct { font-weight: 800; padding: 3px 8px; border-radius: 6px; }
+
+        /* ── Loading / error ── */
+        .loading {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            min-height: 400px; gap: 16px;
+        }
+        .spinner {
+            width: 46px; height: 46px; border: 4px solid #333;
+            border-top-color: var(--primary); border-radius: 50%;
+            animation: spin .8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .error-box {
+            background: #1E0000; border: 1px solid var(--red); border-radius: 14px;
+            padding: 28px; text-align: center; color: #FCA5A5; max-width: 500px; margin: 40px auto;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo-area">
+        <div class="logo-icon">🦅</div>
+        <div>
+            <div class="company-name">Águia Consultoria Imobiliária</div>
+            <div class="company-sub">Dashboard Comercial 2026</div>
+        </div>
+    </div>
+    <div class="header-right">
+        <div class="update-badge" id="lastUpdate">Carregando…</div>
+        <button class="btn" onclick="loadData()">↻ Atualizar</button>
+    </div>
+</header>
+
+<main>
+    <div id="content">
+        <div class="loading">
+            <div class="spinner"></div>
+            <span style="color:var(--muted)">Buscando dados da planilha…</span>
+        </div>
+    </div>
+</main>
+
+<script>
+// ── Config ─────────────────────────────────────────────────────────────────
+const SHEET_ID = '1dCKuymjsEqKIL5CdHw9WzOx1L1XE3WHpUrtaeHj8xBM';
+const GID      = '1426721819';
+const CSV_URL  = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${GID}`;
+
+const MONTHS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho',
+                'Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+let state = { data: null, month: null };
+let charts = { bar: null, doughnut: null };
+
+// ── CSV helpers ─────────────────────────────────────────────────────────────
+function parseBRL(s) {
+    if (!s || s === '-' || !s.trim()) return null;
+    const n = parseFloat(s.replace('R$','').replace(/\./g,'').replace(',','.').trim());
+    return isNaN(n) ? null : n;
+}
+
+function fmtShort(v) {
+    if (v == null) return '—';
+    if (v >= 1e9) return `R$ ${(v/1e9).toFixed(1)}B`;
+    if (v >= 1e6) return `R$ ${(v/1e6).toFixed(1)}M`;
+    if (v >= 1e3) return `R$ ${(v/1e3).toFixed(0)}K`;
+    return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+}
+
+function fmtFull(v) {
+    if (v == null) return '—';
+    return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:0,maximumFractionDigits:0});
+}
+
+function pctColor(p) {
+    if (p >= 100) return '#22C55E';
+    if (p >= 75)  return '#F59E0B';
+    if (p >= 50)  return '#FF8C42';
+    return '#EF4444';
+}
+
+// ── CSV line parser ─────────────────────────────────────────────────────────
+function splitCSVLine(line) {
+    const out = []; let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+        const c = line[i];
+        if (c === '"') { inQ = !inQ; }
+        else if (c === ',' && !inQ) { out.push(cur); cur = ''; }
+        else { cur += c; }
+    }
+    out.push(cur);
+    return out;
+}
+
+// ── Parse full CSV ──────────────────────────────────────────────────────────
+function parseCSV(text) {
+    const SECTIONS = ['EFETIVADO','ASSINADO','QUENTE','MORNO','META'];
+    const lines = text.split('\n').map(l => l.trim());
+    const data = {};
+    let sec = null, hasHeader = false;
+
+    for (const line of lines) {
+        if (!line) continue;
+        const cols = splitCSVLine(line);
+        if (!cols[0]) continue;
+        const first = cols[0].trim().toUpperCase();
+
+        if (SECTIONS.includes(first)) {
+            sec = first; hasHeader = false;
+            data[sec] = { teams: {}, total: {} };
+            continue;
+        }
+        if (!sec) continue;
+
+        if (first === 'GERENTE') { hasHeader = true; continue; }
+        if (!hasHeader) continue;
+
+        const teamName = cols[0].trim();
+        const rowData = {};
+        MONTHS.forEach((m, i) => { rowData[m] = parseBRL(cols[i + 1] || ''); });
+
+        if (first === 'TOTAL') {
+            data[sec].total = rowData;
+        } else if (first && first !== 'TOTAL FUNIL') {
+            data[sec].teams[teamName] = rowData;
+        }
+    }
+    return data;
+}
+
+// ── Fetch ───────────────────────────────────────────────────────────────────
+async function fetchData() {
+    // Ordered list of strategies: local proxy server first, then public CORS proxies
+    const strategies = [
+        () => fetch('http://localhost:8080/proxy/sheet'),
+        () => fetch(`https://corsproxy.io/?${encodeURIComponent(CSV_URL)}`),
+        () => fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(CSV_URL)}`),
+        () => fetch(`https://thingproxy.freeboard.io/fetch/${CSV_URL}`),
+    ];
+
+    let lastErr;
+    for (const strategy of strategies) {
+        try {
+            const res = await strategy();
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const text = await res.text();
+            if (text.includes('EFETIVADO') || text.includes('GERENTE')) {
+                return parseCSV(text);
+            }
+        } catch (e) {
+            lastErr = e;
+        }
+    }
+    throw new Error('Não foi possível carregar os dados. Abra via servidor local: execute dashboard-aguia-server.py');
+}
+
+function lastMonthWithData(data) {
+    for (let i = MONTHS.length - 1; i >= 0; i--) {
+        if ((data.EFETIVADO?.total?.[MONTHS[i]] || 0) > 0) return MONTHS[i];
+    }
+    return MONTHS[0];
+}
+
+// ── Render ──────────────────────────────────────────────────────────────────
+function render(data, month) {
+    const efe = data.EFETIVADO, ass = data.ASSINADO,
+          que = data.QUENTE,   mor = data.MORNO, met = data.META;
+
+    const tEfe = efe?.total?.[month] || 0;
+    const tAss = ass?.total?.[month] || 0;
+    const tQue = que?.total?.[month] || 0;
+    const tMor = mor?.total?.[month] || 0;
+    const tMet = met?.total?.[month] || 0;
+    const pct  = tMet > 0 ? (tEfe / tMet) * 100 : 0;
+    const col  = pctColor(pct);
+
+    // All teams from META (source of truth for team list)
+    const teams = Object.keys(met?.teams || {});
+
+    // ── Month tabs
+    const tabsHtml = MONTHS.map(m => {
+        const has = (efe?.total?.[m] || 0) > 0 || m === month;
+        return `<div class="month-tab ${m===month?'active':''} ${!has?'disabled':''}"
+                     onclick="${has?`selectMonth('${m}')`:''}">
+                    ${m.substring(0,3).toUpperCase()}
+                </div>`;
+    }).join('');
+
+    // ── KPI cards
+    const kpiHtml = `
+        <div class="kpi-grid">
+            <div class="kpi k-efe">
+                <div class="kpi-label">Efetivado</div>
+                <div class="kpi-value c-efe">${fmtShort(tEfe)}</div>
+                <div class="kpi-sub">${month} 2026</div>
+            </div>
+            <div class="kpi k-ass">
+                <div class="kpi-label">Assinado</div>
+                <div class="kpi-value c-ass">${fmtShort(tAss)}</div>
+                <div class="kpi-sub">${month} 2026</div>
+            </div>
+            <div class="kpi k-que">
+                <div class="kpi-label">Quente</div>
+                <div class="kpi-value c-que">${fmtShort(tQue)}</div>
+                <div class="kpi-sub">${month} 2026</div>
+            </div>
+            <div class="kpi k-mor">
+                <div class="kpi-label">Morno</div>
+                <div class="kpi-value c-mor">${fmtShort(tMor)}</div>
+                <div class="kpi-sub">${month} 2026</div>
+            </div>
+            <div class="kpi k-met">
+                <div class="kpi-label">Meta</div>
+                <div class="kpi-value c-met">${fmtShort(tMet)}</div>
+                <div class="kpi-sub">${month} 2026</div>
+            </div>
+            <div class="kpi k-pct">
+                <div class="kpi-label">% da Meta</div>
+                <div class="kpi-value" style="font-size:26px;font-weight:900;color:${col}">${pct.toFixed(1)}%</div>
+                <div class="kpi-sub">Efetivado ÷ Meta</div>
+            </div>
+        </div>`;
+
+    // ── Progress bar
+    const progHtml = `
+        <div class="progress-card">
+            <div class="card-title">Progresso da Meta — ${month} 2026</div>
+            <div class="card-sub">${fmtFull(tEfe)} efetivado de ${fmtFull(tMet)} de meta</div>
+            <div class="prog-outer">
+                <div class="prog-fill" style="width:${Math.min(pct,100).toFixed(1)}%;background:linear-gradient(90deg,${col},${col}aa)">
+                    ${pct.toFixed(1)}%
+                </div>
+            </div>
+            <div class="prog-labels"><span>R$ 0</span><span>${fmtFull(tMet)}</span></div>
+        </div>`;
+
+    // ── Team cards
+    const teamCardsHtml = teams.map(t => {
+        const e = efe?.teams?.[t]?.[month] || 0;
+        const a = ass?.teams?.[t]?.[month] || 0;
+        const q = que?.teams?.[t]?.[month] || 0;
+        const r = mor?.teams?.[t]?.[month] || 0;
+        const m = met?.teams?.[t]?.[month] || 0;
+        const p = m > 0 ? (e / m) * 100 : 0;
+        const c = pctColor(p);
+        return `
+        <div class="team">
+            <div class="team-head">
+                <div class="team-name">${t}</div>
+                <div class="team-badge" style="color:${c};background:${c}22">
+                    ${m > 0 ? p.toFixed(0)+'%' : 'N/A'}
+                </div>
+            </div>
+            <div class="team-stats">
+                <div class="tstat">
+                    <div class="tstat-label">Efetivado</div>
+                    <div class="tstat-value c-efe">${fmtShort(e)}</div>
+                </div>
+                <div class="tstat">
+                    <div class="tstat-label">Meta</div>
+                    <div class="tstat-value c-met">${fmtShort(m)}</div>
+                </div>
+                <div class="tstat">
+                    <div class="tstat-label">Assinado</div>
+                    <div class="tstat-value c-ass">${fmtShort(a)}</div>
+                </div>
+                <div class="tstat">
+                    <div class="tstat-label">Quente</div>
+                    <div class="tstat-value c-que">${fmtShort(q)}</div>
+                </div>
+            </div>
+            <div class="team-bar-outer">
+                <div class="team-bar-fill" style="width:${Math.min(p,100).toFixed(1)}%;background:${c}"></div>
+            </div>
+        </div>`;
+    }).join('');
+
+    // ── Ranking table
+    const ranked = teams
+        .map(t => {
+            const e = efe?.teams?.[t]?.[month] || 0;
+            const m = met?.teams?.[t]?.[month] || 0;
+            const p = m > 0 ? (e / m) * 100 : -1;
+            return { t, e, m, p };
+        })
+        .filter(x => x.m > 0)
+        .sort((a, b) => b.p - a.p);
+
+    const rankRows = ranked.map((x, i) => {
+        const c = pctColor(x.p);
+        const medals = ['🥇','🥈','🥉'];
+        return `<tr>
+            <td class="rank-num">${medals[i] || (i+1)}</td>
+            <td style="font-weight:700">${x.t}</td>
+            <td class="c-efe">${fmtShort(x.e)}</td>
+            <td class="c-met">${fmtShort(x.m)}</td>
+            <td><span class="rank-pct" style="color:${c};background:${c}22">${x.p.toFixed(1)}%</span></td>
+        </tr>`;
+    }).join('');
+
+    // ── Assemble HTML
+    document.getElementById('content').innerHTML = `
+        <div class="month-tabs">${tabsHtml}</div>
+        ${kpiHtml}
+        ${progHtml}
+        <div class="charts-row">
+            <div class="chart-card">
+                <div class="card-title">Efetivado vs Meta por Time</div>
+                <div class="card-sub">${month} 2026 — valores em R$</div>
+                <div class="chart-wrap"><canvas id="chartBar"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <div class="card-title">Pipeline de Vendas</div>
+                <div class="card-sub">Distribuição por status — ${month} 2026</div>
+                <div class="chart-wrap"><canvas id="chartDoughnut"></canvas></div>
+            </div>
+        </div>
+        <div class="charts-row" style="grid-template-columns:1fr 1.2fr">
+            <div class="chart-card">
+                <div class="card-title">Ranking de Times</div>
+                <div class="card-sub">Ordenado por % da meta — ${month} 2026</div>
+                <table class="rank-table">
+                    <thead><tr>
+                        <th>#</th><th>Time</th>
+                        <th>Efetivado</th><th>Meta</th><th>% Meta</th>
+                    </tr></thead>
+                    <tbody>${rankRows}</tbody>
+                </table>
+            </div>
+            <div class="teams-card" style="margin-bottom:0">
+                <div class="card-title">Acumulado 2026 — Efetivado por Time</div>
+                <div class="card-sub">Soma Jan–${month}</div>
+                <div class="chart-wrap"><canvas id="chartYTD"></canvas></div>
+            </div>
+        </div>
+        <div class="teams-card">
+            <div class="card-title">Performance Detalhada por Time</div>
+            <div class="card-sub">${month} 2026</div>
+            <div class="teams-grid">${teamCardsHtml}</div>
+        </div>
+    `;
+
+    // ── Draw charts after DOM update
+    requestAnimationFrame(() => drawCharts(data, month, teams));
+}
+
+// ── Charts ──────────────────────────────────────────────────────────────────
+function drawCharts(data, month, teams) {
+    const efe = data.EFETIVADO, met = data.META,
+          ass = data.ASSINADO, que = data.QUENTE, mor = data.MORNO;
+
+    Chart.defaults.color = '#777';
+    Chart.defaults.borderColor = '#2E2E2E';
+
+    // Bar: Efetivado vs Meta
+    const barTeams = teams.filter(t => (met?.teams?.[t]?.[month] || 0) > 0);
+    const barLabels = barTeams.map(t => t.length > 12 ? t.slice(0,12)+'…' : t);
+
+    if (charts.bar) charts.bar.destroy();
+    charts.bar = new Chart(document.getElementById('chartBar'), {
+        type: 'bar',
+        data: {
+            labels: barLabels,
+            datasets: [
+                {
+                    label: 'Efetivado',
+                    data: barTeams.map(t => efe?.teams?.[t]?.[month] || 0),
+                    backgroundColor: '#E8650A',
+                    borderRadius: 5,
+                },
+                {
+                    label: 'Meta',
+                    data: barTeams.map(t => met?.teams?.[t]?.[month] || 0),
+                    backgroundColor: '#8B5CF620',
+                    borderColor: '#8B5CF6',
+                    borderWidth: 2,
+                    borderRadius: 5,
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { labels: { color: '#999' } },
+                tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmtShort(c.raw)}` } }
+            },
+            scales: {
+                x: { ticks: { color: '#777' }, grid: { color: '#232323' } },
+                y: { ticks: { color: '#777', callback: v => fmtShort(v) }, grid: { color: '#232323' } }
+            }
+        }
+    });
+
+    // Doughnut: pipeline
+    const vals   = [efe?.total?.[month]||0, ass?.total?.[month]||0,
+                    que?.total?.[month]||0, mor?.total?.[month]||0];
+    const labels = ['Efetivado','Assinado','Quente','Morno'];
+    const colors = ['#E8650A','#3B82F6','#EF4444','#F59E0B'];
+    const nonZero = vals.reduce((a,v,i) => { if(v>0){a.v.push(v);a.l.push(labels[i]);a.c.push(colors[i]);} return a; }, {v:[],l:[],c:[]});
+
+    if (charts.doughnut) charts.doughnut.destroy();
+    charts.doughnut = new Chart(document.getElementById('chartDoughnut'), {
+        type: 'doughnut',
+        data: {
+            labels: nonZero.l,
+            datasets: [{ data: nonZero.v, backgroundColor: nonZero.c, borderWidth: 0, hoverOffset: 6 }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom', labels: { color: '#999', padding: 16 } },
+                tooltip: { callbacks: { label: c => `${c.label}: ${fmtShort(c.raw)}` } }
+            }
+        }
+    });
+
+    // Bar YTD: accumulated efetivado per team
+    const monthIdx = MONTHS.indexOf(month);
+    const ytdMonths = MONTHS.slice(0, monthIdx + 1);
+    const ytdTeams  = teams.filter(t => (met?.teams?.[t]?.[month] || 0) > 0);
+    const ytdVals   = ytdTeams.map(t =>
+        ytdMonths.reduce((s, m) => s + (efe?.teams?.[t]?.[m] || 0), 0)
+    );
+    const ytdLabels = ytdTeams.map(t => t.length > 12 ? t.slice(0,12)+'…' : t);
+
+    if (charts.ytd) charts.ytd.destroy();
+    charts.ytd = new Chart(document.getElementById('chartYTD'), {
+        type: 'bar',
+        data: {
+            labels: ytdLabels,
+            datasets: [{
+                label: 'Efetivado YTD',
+                data: ytdVals,
+                backgroundColor: ytdVals.map((_,i) =>
+                    `hsl(${25 + i * (260/ytdVals.length)}, 80%, 55%)`),
+                borderRadius: 5,
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: c => fmtShort(c.raw) } }
+            },
+            scales: {
+                x: { ticks: { color: '#777', callback: v => fmtShort(v) }, grid: { color: '#232323' } },
+                y: { ticks: { color: '#aaa' }, grid: { color: '#232323' } }
+            }
+        }
+    });
+}
+
+// ── Control ─────────────────────────────────────────────────────────────────
+function selectMonth(m) {
+    state.month = m;
+    render(state.data, m);
+}
+
+async function loadData() {
+    document.getElementById('lastUpdate').textContent = 'Atualizando…';
+    try {
+        state.data = await fetchData();
+        if (!state.month) state.month = lastMonthWithData(state.data);
+        render(state.data, state.month);
+        const t = new Date();
+        document.getElementById('lastUpdate').textContent =
+            `Atualizado às ${t.toLocaleTimeString('pt-BR')}`;
+    } catch (err) {
+        document.getElementById('content').innerHTML = `
+            <div class="error-box">
+                <h3 style="margin-bottom:8px">Erro ao carregar dados</h3>
+                <p style="font-size:13px">${err.message}</p>
+                <p style="margin-top:10px;font-size:12px;color:#888">
+                    Verifique se a planilha está pública ("Qualquer pessoa com o link") e tente novamente.
+                </p>
+                <button class="btn" style="margin-top:18px" onclick="loadData()">↻ Tentar Novamente</button>
+            </div>`;
+        document.getElementById('lastUpdate').textContent = 'Erro ao carregar';
+    }
+}
+
+// Auto-refresh a cada 5 minutos
+setInterval(loadData, 5 * 60 * 1000);
+loadData();
+</script>
+</body>
+</html>
