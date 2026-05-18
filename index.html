@@ -32,7 +32,6 @@
             min-height: 100vh;
         }
 
-        /* ── Header ── */
         header {
             background: linear-gradient(135deg, #1A0800 0%, #2C1000 100%);
             border-bottom: 2px solid var(--primary);
@@ -73,10 +72,8 @@
         }
         .btn:hover { background: var(--primary-dark); }
 
-        /* ── Layout ── */
         main { padding: 24px 28px; max-width: 1600px; margin: 0 auto; }
 
-        /* ── Month tabs ── */
         .month-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 22px; }
 
         .month-tab {
@@ -88,7 +85,6 @@
         .month-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
         .month-tab.disabled { opacity: .35; cursor: default; }
 
-        /* ── KPI grid ── */
         .kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-bottom: 20px; }
 
         @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
@@ -118,7 +114,6 @@
         .c-mor { color: #FCD34D; }
         .c-met { color: #A78BFA; }
 
-        /* ── Progress bar ── */
         .progress-card {
             background: var(--card); border-radius: 14px; padding: 22px 24px;
             border: 1px solid var(--border); margin-bottom: 20px;
@@ -132,14 +127,12 @@
         }
         .prog-fill {
             height: 100%; border-radius: 999px;
-            background: linear-gradient(90deg, var(--primary), var(--primary-light));
             display: flex; align-items: center; justify-content: flex-end;
             padding-right: 14px; font-size: 13px; font-weight: 800; color: #fff;
             transition: width 1.2s cubic-bezier(.4,0,.2,1); min-width: 70px;
         }
         .prog-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
 
-        /* ── Charts row ── */
         .charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 20px; }
         @media (max-width: 900px) { .charts-row { grid-template-columns: 1fr; } }
 
@@ -149,7 +142,6 @@
         }
         .chart-wrap { position: relative; }
 
-        /* ── Teams ── */
         .teams-card {
             background: var(--card); border-radius: 14px; padding: 22px 24px;
             border: 1px solid var(--border); margin-bottom: 20px;
@@ -165,10 +157,7 @@
 
         .team-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
         .team-name { font-size: 13px; font-weight: 700; letter-spacing: .4px; }
-        .team-badge {
-            font-size: 15px; font-weight: 800;
-            padding: 3px 10px; border-radius: 7px;
-        }
+        .team-badge { font-size: 15px; font-weight: 800; padding: 3px 10px; border-radius: 7px; }
 
         .team-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
         .tstat { background: #1A1A1A; border-radius: 8px; padding: 8px 10px; }
@@ -178,7 +167,6 @@
         .team-bar-outer { background: #2A2A2A; border-radius: 999px; height: 7px; overflow: hidden; }
         .team-bar-fill  { height: 100%; border-radius: 999px; transition: width 1.2s cubic-bezier(.4,0,.2,1); }
 
-        /* ── Ranking ── */
         .rank-table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 13px; }
         .rank-table th { padding: 10px 12px; text-align: left; color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; border-bottom: 1px solid var(--border); }
         .rank-table td { padding: 11px 12px; border-bottom: 1px solid #252525; }
@@ -187,7 +175,6 @@
         .rank-num { color: var(--muted); font-weight: 700; }
         .rank-pct { font-weight: 800; padding: 3px 8px; border-radius: 6px; }
 
-        /* ── Loading / error ── */
         .loading {
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             min-height: 400px; gap: 16px;
@@ -231,7 +218,6 @@
 </main>
 
 <script>
-// ── Config ─────────────────────────────────────────────────────────────────
 const SHEET_ID = '1dCKuymjsEqKIL5CdHw9WzOx1L1XE3WHpUrtaeHj8xBM';
 const GID      = '1426721819';
 const CSV_URL  = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${GID}`;
@@ -240,9 +226,8 @@ const MONTHS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho',
                 'Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 
 let state = { data: null, month: null };
-let charts = { bar: null, doughnut: null };
+let charts = { bar: null, doughnut: null, ytd: null };
 
-// ── CSV helpers ─────────────────────────────────────────────────────────────
 function parseBRL(s) {
     if (!s || s === '-' || !s.trim()) return null;
     const n = parseFloat(s.replace('R$','').replace(/\./g,'').replace(',','.').trim());
@@ -269,7 +254,6 @@ function pctColor(p) {
     return '#EF4444';
 }
 
-// ── CSV line parser ─────────────────────────────────────────────────────────
 function splitCSVLine(line) {
     const out = []; let cur = '', inQ = false;
     for (let i = 0; i < line.length; i++) {
@@ -282,7 +266,6 @@ function splitCSVLine(line) {
     return out;
 }
 
-// ── Parse full CSV ──────────────────────────────────────────────────────────
 function parseCSV(text) {
     const SECTIONS = ['EFETIVADO','ASSINADO','QUENTE','MORNO','META'];
     const lines = text.split('\n').map(l => l.trim());
@@ -301,7 +284,6 @@ function parseCSV(text) {
             continue;
         }
         if (!sec) continue;
-
         if (first === 'GERENTE') { hasHeader = true; continue; }
         if (!hasHeader) continue;
 
@@ -318,14 +300,10 @@ function parseCSV(text) {
     return data;
 }
 
-// ── Fetch ───────────────────────────────────────────────────────────────────
 async function fetchData() {
-    // Timestamp evita cache no navegador/celular
     const bust = `&_cb=${Date.now()}`;
     const NC   = { cache: 'no-store', redirect: 'follow' };
 
-    // Google Sheets tem CORS aberto — fetch direto funciona em https://
-    // Proxies públicos ficam como fallback caso o direto falhe
     const strategies = [
         () => fetch(CSV_URL + bust, NC),
         () => fetch(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(CSV_URL + bust)}`),
@@ -353,10 +331,12 @@ function lastMonthWithData(data) {
     for (let i = MONTHS.length - 1; i >= 0; i--) {
         if ((data.EFETIVADO?.total?.[MONTHS[i]] || 0) > 0) return MONTHS[i];
     }
+    for (let i = MONTHS.length - 1; i >= 0; i--) {
+        if ((data.META?.total?.[MONTHS[i]] || 0) > 0) return MONTHS[i];
+    }
     return MONTHS[0];
 }
 
-// ── Render ──────────────────────────────────────────────────────────────────
 function render(data, month) {
     const efe = data.EFETIVADO, ass = data.ASSINADO,
           que = data.QUENTE,   mor = data.MORNO, met = data.META;
@@ -369,19 +349,16 @@ function render(data, month) {
     const pct  = tMet > 0 ? (tEfe / tMet) * 100 : 0;
     const col  = pctColor(pct);
 
-    // All teams from META (source of truth for team list)
     const teams = Object.keys(met?.teams || {});
 
-    // ── Month tabs
     const tabsHtml = MONTHS.map(m => {
-        const has = (efe?.total?.[m] || 0) > 0 || m === month;
+        const has = (efe?.total?.[m] || 0) > 0 || (met?.total?.[m] || 0) > 0 || m === month;
         return `<div class="month-tab ${m===month?'active':''} ${!has?'disabled':''}"
                      onclick="${has?`selectMonth('${m}')`:''}">
                     ${m.substring(0,3).toUpperCase()}
                 </div>`;
     }).join('');
 
-    // ── KPI cards
     const kpiHtml = `
         <div class="kpi-grid">
             <div class="kpi k-efe">
@@ -416,7 +393,6 @@ function render(data, month) {
             </div>
         </div>`;
 
-    // ── Progress bar
     const progHtml = `
         <div class="progress-card">
             <div class="card-title">Progresso da Meta — ${month} 2026</div>
@@ -429,12 +405,10 @@ function render(data, month) {
             <div class="prog-labels"><span>R$ 0</span><span>${fmtFull(tMet)}</span></div>
         </div>`;
 
-    // ── Team cards
     const teamCardsHtml = teams.map(t => {
         const e = efe?.teams?.[t]?.[month] || 0;
         const a = ass?.teams?.[t]?.[month] || 0;
         const q = que?.teams?.[t]?.[month] || 0;
-        const r = mor?.teams?.[t]?.[month] || 0;
         const m = met?.teams?.[t]?.[month] || 0;
         const p = m > 0 ? (e / m) * 100 : 0;
         const c = pctColor(p);
@@ -470,7 +444,6 @@ function render(data, month) {
         </div>`;
     }).join('');
 
-    // ── Ranking table
     const ranked = teams
         .map(t => {
             const e = efe?.teams?.[t]?.[month] || 0;
@@ -493,7 +466,6 @@ function render(data, month) {
         </tr>`;
     }).join('');
 
-    // ── Assemble HTML
     document.getElementById('content').innerHTML = `
         <div class="month-tabs">${tabsHtml}</div>
         ${kpiHtml}
@@ -535,11 +507,9 @@ function render(data, month) {
         </div>
     `;
 
-    // ── Draw charts after DOM update
     requestAnimationFrame(() => drawCharts(data, month, teams));
 }
 
-// ── Charts ──────────────────────────────────────────────────────────────────
 function drawCharts(data, month, teams) {
     const efe = data.EFETIVADO, met = data.META,
           ass = data.ASSINADO, que = data.QUENTE, mor = data.MORNO;
@@ -547,8 +517,7 @@ function drawCharts(data, month, teams) {
     Chart.defaults.color = '#777';
     Chart.defaults.borderColor = '#2E2E2E';
 
-    // Bar: Efetivado vs Meta
-    const barTeams = teams.filter(t => (met?.teams?.[t]?.[month] || 0) > 0);
+    const barTeams  = teams.filter(t => (met?.teams?.[t]?.[month] || 0) > 0);
     const barLabels = barTeams.map(t => t.length > 12 ? t.slice(0,12)+'…' : t);
 
     if (charts.bar) charts.bar.destroy();
@@ -586,11 +555,9 @@ function drawCharts(data, month, teams) {
         }
     });
 
-    // Doughnut: pipeline
-    const vals   = [efe?.total?.[month]||0, ass?.total?.[month]||0,
-                    que?.total?.[month]||0, mor?.total?.[month]||0];
-    const labels = ['Efetivado','Assinado','Quente','Morno'];
-    const colors = ['#E8650A','#3B82F6','#EF4444','#F59E0B'];
+    const vals    = [efe?.total?.[month]||0, ass?.total?.[month]||0, que?.total?.[month]||0, mor?.total?.[month]||0];
+    const labels  = ['Efetivado','Assinado','Quente','Morno'];
+    const colors  = ['#E8650A','#3B82F6','#EF4444','#F59E0B'];
     const nonZero = vals.reduce((a,v,i) => { if(v>0){a.v.push(v);a.l.push(labels[i]);a.c.push(colors[i]);} return a; }, {v:[],l:[],c:[]});
 
     if (charts.doughnut) charts.doughnut.destroy();
@@ -609,13 +576,10 @@ function drawCharts(data, month, teams) {
         }
     });
 
-    // Bar YTD: accumulated efetivado per team
-    const monthIdx = MONTHS.indexOf(month);
+    const monthIdx  = MONTHS.indexOf(month);
     const ytdMonths = MONTHS.slice(0, monthIdx + 1);
     const ytdTeams  = teams.filter(t => (met?.teams?.[t]?.[month] || 0) > 0);
-    const ytdVals   = ytdTeams.map(t =>
-        ytdMonths.reduce((s, m) => s + (efe?.teams?.[t]?.[m] || 0), 0)
-    );
+    const ytdVals   = ytdTeams.map(t => ytdMonths.reduce((s, m) => s + (efe?.teams?.[t]?.[m] || 0), 0));
     const ytdLabels = ytdTeams.map(t => t.length > 12 ? t.slice(0,12)+'…' : t);
 
     if (charts.ytd) charts.ytd.destroy();
@@ -626,8 +590,7 @@ function drawCharts(data, month, teams) {
             datasets: [{
                 label: 'Efetivado YTD',
                 data: ytdVals,
-                backgroundColor: ytdVals.map((_,i) =>
-                    `hsl(${25 + i * (260/ytdVals.length)}, 80%, 55%)`),
+                backgroundColor: ytdVals.map((_,i) => `hsl(${25 + i * (260/ytdVals.length)}, 80%, 55%)`),
                 borderRadius: 5,
             }]
         },
@@ -646,7 +609,6 @@ function drawCharts(data, month, teams) {
     });
 }
 
-// ── Control ─────────────────────────────────────────────────────────────────
 function selectMonth(m) {
     state.month = m;
     render(state.data, m);
@@ -675,7 +637,6 @@ async function loadData() {
     }
 }
 
-// Auto-refresh a cada 5 minutos
 setInterval(loadData, 5 * 60 * 1000);
 loadData();
 </script>
